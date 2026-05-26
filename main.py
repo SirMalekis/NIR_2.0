@@ -802,19 +802,19 @@ def _print_topology_report(results: dict):
 
 
 def _print_significance_matrix(sig: dict):
-    print(f"\n  Матрица значимости (Mann-Whitney + поправка Холма, α=0.05):")
+    print(f"\n  Матрица значимости (критерий Манна-Уитни + поправка Холма, α=0.05):")
     print(f"  {'Пара':24s} {'p_raw':>8s} {'p_holm':>8s} {'Итог':>5s}  Направление")
     _hr("-", 65)
     for (a, b), s in sig.items():
         marker = _ok("**") if s["significant"] else _warn("ns")
         print(f"  {a.upper()+' vs '+b.upper():24s} "
-              f"{s['p_raw']:>8.4f} {s['p_holm']:>8.4f} {marker}  {s['direction']}")
+              f"{s['p_raw']:>10.4e} {s['p_holm']:>10.4e} {marker}  {s['direction']}")
 
 
 def _print_strategy_report(results, resource_levels):
     for topo in results:
         print(f"\n  [{topo.upper()}]")
-        print("  {:>6}  {:>9} {:>8}  {:>9} {:>8}  {:>7}  {:>6}  {}".format(
+        print("  {:>6}  {:>9} {:>8}  {:>9} {:>8}  {:>7}  {:>10}  {}".format(
               "R", "FIFO", "±CI", "Triage", "±CI", "Δ", "p", "sig"))
         for r in resource_levels:
             f = results[topo]["fifo"][r]
@@ -822,9 +822,9 @@ def _print_strategy_report(results, resource_levels):
             s = results[topo]["significance"][r]
             marker = "**" if s["significant"] else "ns"
             delta = t["lcc_mean"] - f["lcc_mean"]
-            print("  {:>6.0f}  {:>9.4f} {:>8.4f}  {:>9.4f} {:>8.4f}  {:>+7.4f}  {:>6.4f}  {}".format(
-                  r, f["lcc_mean"], f["lcc_ci"],
-                  t["lcc_mean"], t["lcc_ci"], delta, s["p"], marker))
+            print("  {:>6.0f}  {:>9.4f} {:>8.4f}  {:>9.4f} {:>8.4f}  {:>+7.4f}  {:>10.4f}  {}".format(
+                  r, f["lcc_mean"], f["lcc_ci"], t["lcc_mean"],
+                        t["lcc_ci"], delta, s["p"], marker))
 
 
 def _print_attack_report(results_by_strategy: dict):
